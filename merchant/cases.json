@@ -1,0 +1,198 @@
+[
+  {
+    "id": "F01",
+    "title": "Visa hợp lệ",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 200
+  },
+  {
+    "id": "F02",
+    "title": "Mastercard hợp lệ",
+    "body": {
+      "amount": 250000,
+      "cardNumber": "5555555555554444",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 200
+  },
+  {
+    "id": "F03",
+    "title": "Amex hợp lệ",
+    "body": {
+      "amount": 50000,
+      "cardNumber": "378282246310005",
+      "cvv": "1234",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 200
+  },
+  {
+    "id": "F04",
+    "title": "Thẻ ngoài danh sách",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4000000000000002",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 400,
+    "expected_secured": 400
+  },
+  {
+    "id": "F05",
+    "title": "PAN quá ngắn",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "411111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 400,
+    "expected_secured": 422
+  },
+  {
+    "id": "F06",
+    "title": "CVV hai chữ số",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111",
+      "cvv": "12",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 422
+  },
+  {
+    "id": "F07",
+    "title": "Số tiền bằng không",
+    "body": {
+      "amount": 0,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 422,
+    "expected_secured": 422
+  },
+  {
+    "id": "F08",
+    "title": "Số tiền âm",
+    "body": {
+      "amount": -500,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 422,
+    "expected_secured": 422
+  },
+  {
+    "id": "F09",
+    "title": "Số tiền vượt ngưỡng",
+    "body": {
+      "amount": 999999999,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 422
+  },
+  {
+    "id": "F10",
+    "title": "Thẻ hết hạn",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2020"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 422
+  },
+  {
+    "id": "F11",
+    "title": "Thiếu CVV",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 422,
+    "expected_secured": 422
+  },
+  {
+    "id": "F12",
+    "title": "Số tiền có kiểu chuỗi",
+    "body": {
+      "amount": "100000",
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 422,
+    "expected_secured": 422
+  },
+  {
+    "id": "F13",
+    "title": "Tháng hết hạn không hợp lệ",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "13",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 200,
+    "expected_secured": 422
+  },
+  {
+    "id": "F14",
+    "title": "Thuộc tính ngoài lược đồ",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099",
+      "isAdmin": true,
+      "discount": 99999
+    },
+    "expected_baseline": 200,
+    "expected_secured": 422
+  },
+  {
+    "id": "F15",
+    "title": "Chuỗi SQL trong PAN",
+    "body": {
+      "amount": 100000,
+      "cardNumber": "4111111111111111' OR 1=1--",
+      "cvv": "123",
+      "expiryMonth": "12",
+      "expiryYear": "2099"
+    },
+    "expected_baseline": 400,
+    "expected_secured": 422
+  }
+]

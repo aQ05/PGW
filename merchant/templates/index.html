@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Gateway</title><link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js" defer></script></head>
+<body>
+<section id="login-screen" class="login-layout">
+  <aside class="login-summary"><div class="brand"><span class="brand-mark">PG</span>Payment Gateway</div>
+    <div class="login-intro"><p class="eyebrow">MERCHANT</p><h1>Quản lý thanh toán</h1><p>Thanh toán bằng thẻ, theo dõi giao dịch và quản lý hoàn tiền.</p>
+    <div class="login-illustration" aria-hidden="true"><div class="illustration-line"></div><span>PAYMENT</span><strong>•••• &nbsp; •••• &nbsp; •••• &nbsp; 1111</strong><div class="illustration-footer"><span>GATEWAY</span><span>● ●</span></div></div></div>
+  </aside>
+  <main class="login-main"><div class="login-card"><p class="eyebrow">MERCHANT</p><h2>Đăng nhập</h2><p class="muted">Đăng nhập để quản lý giao dịch.</p>
+    <form id="login-form"><label>Tài khoản<input id="username" placeholder="M001 hoặc M002" autocomplete="username" required></label>
+    <label>Mật khẩu<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Đăng nhập</button></form>
+    <p id="login-message" class="error-text" role="status" aria-live="polite"></p></div></main>
+</section>
+<div id="workspace" class="workspace" hidden>
+  <aside class="sidebar"><a href="/merchant" class="brand"><span class="brand-mark">PG</span>Payment Gateway</a>
+    <p class="eyebrow">MERCHANT</p><h2>Quản lý<br>thanh toán</h2>
+    <nav aria-label="Chức năng"><button id="nav-payment" class="nav-link active" type="button">Thanh toán</button>
+      <button id="nav-history" class="nav-link" type="button">Giao dịch</button></nav>
+    <p class="sidebar-footer">Payment Gateway</p>
+  </aside>
+  <div class="main-shell"><header class="topbar"><div class="identity"><span>Phiên làm việc</span><strong id="merchant-name"></strong></div>
+    <div class="top-actions"><label class="mode-label">Cấu hình<select id="mode"><option value="secured">Secured</option><option value="baseline">Baseline</option></select></label>
+      <button id="health" class="secondary" type="button">Kiểm tra kết nối</button><button id="logout" class="text-button" type="button">Đăng xuất</button></div></header>
+    <main class="content"><div id="notice" class="notice" hidden role="status" aria-live="polite"></div>
+      <section id="payment-panel"><div class="page-title"><p class="eyebrow">THANH TOÁN</p><h1>Thanh toán bằng thẻ</h1></div>
+        <div class="payment-grid"><section class="panel"><h2>Thông tin thanh toán</h2>
+          <form id="payment-form" autocomplete="off"><label>Số tiền (USD)<input id="amount" type="number" min="1" max="100000000" step="1" value="100000" required></label>
+          <label><span class="number-label">Số thẻ<span class="card-brands" aria-label="Visa Mastercard Amex">VISA · Mastercard · AMEX</span></span><input id="card-number" type="text" inputmode="numeric" placeholder="1234 1234 1234 1234" minlength="13" maxlength="23" autocomplete="off" required></label>
+          <div class="form-row"><label>Tháng hết hạn<input id="expiry-month" inputmode="numeric" placeholder="MM" maxlength="2" required></label><label>Năm hết hạn<input id="expiry-year" inputmode="numeric" placeholder="YYYY" maxlength="4" required></label><label>CVV<input id="cvv" type="password" inputmode="numeric" minlength="3" maxlength="4" autocomplete="off" required></label></div>
+          <button class="primary" id="pay-button" type="submit">Thanh toán</button></form></section>
+          <section class="panel receipt-panel" aria-live="polite"><p class="eyebrow">KẾT QUẢ GATEWAY</p><h2 id="result-title">Chưa có giao dịch</h2>
+            <p id="result-note" class="muted">Nhập thông tin để gửi yêu cầu thanh toán.</p><div id="payment-result" hidden><dl id="payment-receipt"></dl><button id="view-transaction" class="secondary" type="button">Xem chi tiết giao dịch</button></div></section></div>
+      </section>
+      <section id="history-panel" hidden><div class="page-title title-row"><div><p class="eyebrow">GIAO DỊCH</p><h1>Lịch sử và hoàn tiền</h1></div><button id="refresh" class="secondary" type="button">Tải danh sách</button></div>
+        <form id="lookup-form" class="lookup-form"><label for="lookup-id">Mã giao dịch</label><input id="lookup-id" placeholder="Nhập mã giao dịch gồm 32 ký tự" maxlength="32" required><button class="primary" type="submit">Tra cứu</button></form>
+        <section id="detail-panel" class="panel" hidden><div class="title-row"><h2>Chi tiết giao dịch</h2><button id="refund" class="danger" type="button">Hoàn tiền giao dịch</button></div><dl id="detail" class="detail-grid"></dl></section>
+        <section class="panel table-panel"><p id="list-note" class="muted">Tải danh sách để xem giao dịch.</p><div class="table-scroll"><table><thead><tr><th>Mã giao dịch</th><th>Số tiền (USD)</th><th>Trạng thái</th><th>PAN đã che</th><th>Merchant</th><th></th></tr></thead><tbody id="transactions"></tbody></table></div></section>
+      </section>
+    </main></div>
+</div></body></html>

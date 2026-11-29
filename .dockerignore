@@ -1,0 +1,9 @@
+.env
+certs
+result
+__pycache__
+**/__pycache__
+*.zip
+*.docx
+tests
+docs

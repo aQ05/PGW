@@ -1,0 +1,22 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Baseline",
+      "Group": "PGW",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "pgw_baseline",
+      "Username": "pgw_reader",
+      "SSLMode": "prefer"
+    },
+    "2": {
+      "Name": "Secured",
+      "Group": "PGW",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "pgw_secured",
+      "Username": "pgw_reader",
+      "SSLMode": "prefer"
+    }
+  }
+}

@@ -1,0 +1,1458 @@
+{
+  "info": {
+    "name": "PGW Blue — Kiểm thử bằng Postman",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Direct requests to Baseline/Secured, same business endpoints as curl. Run each folder separately; wait >60s between folders for rate isolation. Folder06 ONLY:30 iterations; others:1. Expected values only; collect actual Ubuntu results."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const mode=pm.environment.get('mode');",
+          "if(!['baseline','secured'].includes(mode))throw new Error('Select a PGW environment first');",
+          "const actor=pm.environment.get('merchant') || 'M001';",
+          "pm.request.headers.upsert({key:'X-Merchant-ID',value:actor});",
+          "pm.request.headers.remove('X-API-Key');",
+          "if(mode==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get(actor==='M002'?'api_key_m2':'api_key_m1') || ''});",
+          "pm.request.headers.upsert({key:'X-Nonce',value:pm.variables.replaceIn('{{$guid}}').replace(/-/g,'')});",
+          "pm.request.headers.upsert({key:'X-Timestamp',value:String(Math.floor(Date.now()/1000))});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Đầu vào F01–F15",
+      "description": "Run only this folder: 1 iteration. Wait >60s before another folder to isolate the 20/min limit.",
+      "item": [
+        {
+          "name": "F01 Visa hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F02 Mastercard hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 250000,\n  \"cardNumber\": \"5555555555554444\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F03 Amex hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50000,\n  \"cardNumber\": \"378282246310005\",\n  \"cvv\": \"1234\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F04 Thẻ ngoài danh sách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4000000000000002\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?400:400;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F05 PAN quá ngắn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"411111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:400;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F06 CVV hai chữ số",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"12\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F07 Số tiền bằng không",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 0,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:422;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F08 Số tiền âm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": -500,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:422;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F09 Số tiền vượt ngưỡng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 999999999,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F10 Thẻ hết hạn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2020\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F11 Thiếu CVV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:422;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F12 Số tiền có kiểu chuỗi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"100000\",\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:422;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F13 Tháng hết hạn không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"13\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F14 Thuộc tính ngoài lược đồ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\",\n  \"isAdmin\": true,\n  \"discount\": 99999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F15 Chuỗi SQL trong PAN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111' OR 1=1--\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?422:400;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Thanh toán → tra cứu → hoàn tiền",
+      "item": [
+        {
+          "name": "B01 M001 tạo giao dịch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);",
+                  "if(pm.response.code===200){",
+                  " pm.environment.set('owner_transaction_id',data.transactionId);",
+                  " pm.test('Merchant M001 có mã giao dịch',()=>pm.expect(data.transactionId).to.match(/^[0-9a-f]{32}$/));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B02 M001 danh sách",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transactions",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B03 M001 tra cứu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transactions/{{owner_transaction_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(!pm.environment.get('owner_transaction_id'))throw new Error('Run M001 create in this folder first');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "pm.test('Đúng Merchant',()=>pm.expect(data.merchant).to.eql('M001'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B04 M001 hoàn tiền",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/refund/{{owner_transaction_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(!pm.environment.get('owner_transaction_id'))throw new Error('Run M001 create in this folder first');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "pm.test('Đã hoàn tiền',()=>pm.expect(data.status).to.eql('refunded'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B05 Hoàn tiền lặp nonce mới",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/refund/{{owner_transaction_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(!pm.environment.get('owner_transaction_id'))throw new Error('Run M001 create in this folder first');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?409:409;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Xác thực",
+      "item": [
+        {
+          "name": "A01 Thiếu API key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.remove('X-API-Key');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?401:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A02 API key sai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-API-Key',value:'invalid_key_for_local_test'});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?401:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A03 AUDITOR không thanh toán",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('audit_key') || ''});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?403:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Truy cập chéo Merchant",
+      "description": "Run all 4 requests in order, 1 iteration. Uses explicit M001/M002 identities, independent of environment merchant.",
+      "item": [
+        {
+          "name": "A00 M001 tạo giao dịch mới",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);",
+                  "if(pm.response.code===200){",
+                  " pm.environment.set('owner_transaction_id',data.transactionId);",
+                  " pm.test('Merchant M001 có mã giao dịch',()=>pm.expect(data.transactionId).to.match(/^[0-9a-f]{32}$/));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A04 M002 tra cứu giao dịch M001",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transactions/{{owner_transaction_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M002'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m2') || ''});",
+                  "if(!pm.environment.get('owner_transaction_id'))throw new Error('Run M001 create in this folder first');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?403:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A05 M002 hoàn tiền giao dịch M001",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/refund/{{owner_transaction_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M002'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m2') || ''});",
+                  "if(!pm.environment.get('owner_transaction_id'))throw new Error('Run M001 create in this folder first');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?403:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A06 M001 kiểm tra trạng thái sau yêu cầu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transactions/{{owner_transaction_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(!pm.environment.get('owner_transaction_id'))throw new Error('Run M001 create in this folder first');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "pm.test('Trạng thái sau truy cập chéo',()=>pm.expect(data.status).to.eql(pm.environment.get('mode')==='secured'?'approved':'refunded'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Replay 3 yêu cầu",
+      "description": "Run this folder alone: 1 iteration, delay 0. All 3 requests must finish within 300s.",
+      "item": [
+        {
+          "name": "R01.1 Cùng nonce và timestamp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "pm.collectionVariables.set('replay_nonce',pm.variables.replaceIn('{{$guid}}').replace(/-/g,''));",
+                  "pm.collectionVariables.set('replay_timestamp',String(Math.floor(Date.now()/1000)));",
+                  "pm.collectionVariables.set('replay_ids',JSON.stringify([]));",
+                  "if(!pm.collectionVariables.get('replay_nonce'))throw new Error('Run R01.1 first');",
+                  "pm.request.headers.upsert({key:'X-Nonce',value:pm.collectionVariables.get('replay_nonce')});",
+                  "pm.request.headers.upsert({key:'X-Timestamp',value:pm.collectionVariables.get('replay_timestamp')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);",
+                  "const ids=JSON.parse(pm.collectionVariables.get('replay_ids') || '[]');",
+                  "if(pm.response.code===200 && data.transactionId)ids.push(data.transactionId);",
+                  "pm.collectionVariables.set('replay_ids',JSON.stringify(ids));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R01.2 Cùng nonce và timestamp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(!pm.collectionVariables.get('replay_nonce'))throw new Error('Run R01.1 first');",
+                  "pm.request.headers.upsert({key:'X-Nonce',value:pm.collectionVariables.get('replay_nonce')});",
+                  "pm.request.headers.upsert({key:'X-Timestamp',value:pm.collectionVariables.get('replay_timestamp')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?409:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);",
+                  "const ids=JSON.parse(pm.collectionVariables.get('replay_ids') || '[]');",
+                  "if(pm.response.code===200 && data.transactionId)ids.push(data.transactionId);",
+                  "pm.collectionVariables.set('replay_ids',JSON.stringify(ids));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R01.3 Cùng nonce và timestamp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(!pm.collectionVariables.get('replay_nonce'))throw new Error('Run R01.1 first');",
+                  "pm.request.headers.upsert({key:'X-Nonce',value:pm.collectionVariables.get('replay_nonce')});",
+                  "pm.request.headers.upsert({key:'X-Timestamp',value:pm.collectionVariables.get('replay_timestamp')});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?409:200;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);",
+                  "const ids=JSON.parse(pm.collectionVariables.get('replay_ids') || '[]');",
+                  "if(pm.response.code===200 && data.transactionId)ids.push(data.transactionId);",
+                  "pm.collectionVariables.set('replay_ids',JSON.stringify(ids));",
+                  "pm.test('Số giao dịch mới',()=>pm.expect(new Set(ids).size).to.eql(pm.environment.get('mode')==='secured'?1:3));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Rate limiting — chạy riêng 30 iterations",
+      "description": "Wait >60s with NO M001 API calls first. Run only this folder: 30 iterations, delay 0. Keep collection pre-request fresh nonce per request. Not a performance benchmark.",
+      "item": [
+        {
+          "name": "R02 30 yêu cầu nonce mới",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pay",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardNumber\": \"4111111111111111\",\n  \"cvv\": \"123\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-Merchant-ID',value:'M001'});",
+                  "if(pm.environment.get('mode')==='secured')pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('api_key_m1') || ''});",
+                  "if(pm.info.iterationCount!==30)throw new Error('Run only folder 06 with exactly 30 iterations');",
+                  "if(pm.info.iteration===0){",
+                  " pm.collectionVariables.set('rate_codes','[]');",
+                  " pm.collectionVariables.set('rate_start',String(Date.now()));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data=pm.response.json();",
+                  "if(pm.response.code===200 && data.transactionId)pm.environment.set(\"transaction_id\",data.transactionId);",
+                  "const codes=JSON.parse(pm.collectionVariables.get('rate_codes') || '[]');",
+                  "codes.push(pm.response.code);pm.collectionVariables.set('rate_codes',JSON.stringify(codes));",
+                  "pm.test('HTTP là 200 hoặc 429',()=>pm.expect([200,429]).to.include(pm.response.code));",
+                  "if(pm.info.iteration===29){",
+                  " const elapsed=Date.now()-Number(pm.collectionVariables.get('rate_start'));",
+                  " pm.test('Đợt gửi hoàn thành dưới 60 giây',()=>pm.expect(elapsed).to.be.below(60000));",
+                  " pm.test('Đủ 30 phản hồi',()=>pm.expect(codes.length).to.eql(30));",
+                  " pm.test('Phân bố 200',()=>pm.expect(codes.filter(x=>x===200).length).to.eql(pm.environment.get('mode')==='secured'?20:30));",
+                  " pm.test('Phân bố 429',()=>pm.expect(codes.filter(x=>x===429).length).to.eql(pm.environment.get('mode')==='secured'?10:0));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Audit",
+      "description": "Create a payment first. Copy test modifies only an in-memory copy, never the database.",
+      "item": [
+        {
+          "name": "L01 Xác minh chuỗi audit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit/verify",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('audit_key') || ''});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:404;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.environment.get('mode')==='secured')pm.test('Chuỗi hợp lệ',()=>pm.expect(data.valid).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L02 Sửa payload trên bản sao",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit/verify?copy=1",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({key:'X-API-Key',value:pm.environment.get('audit_key') || ''});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const wanted=pm.environment.get(\"mode\")===\"secured\"?200:404;",
+                  "pm.test(\"HTTP theo kỳ vọng\",()=>pm.response.to.have.status(wanted));",
+                  "const data=pm.response.json();",
+                  "if(pm.environment.get('mode')==='secured'){",
+                  " pm.test('Có dữ liệu audit',()=>pm.expect(data.skipped).to.eql(false));",
+                  " pm.test('Gốc trước và sau hợp lệ',()=>{pm.expect(data.original.valid).to.eql(true);pm.expect(data.original_after.valid).to.eql(true);});",
+                  " pm.test('Phát hiện sửa bản sao',()=>pm.expect(data.modified_copy.valid).to.eql(false));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
