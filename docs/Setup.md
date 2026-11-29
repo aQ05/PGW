@@ -375,18 +375,5 @@ sudo docker compose logs --tail=100 \
   postgres baseline secured merchant
 ```
 
-Không chia sẻ bản cấu hình đã nội suy nếu có chứa mật khẩu hoặc khóa.
 
-## 11. Phạm vi kết quả
 
-Bộ test tự động dùng kho dữ liệu giả lập trong bộ nhớ. Cần chạy riêng trên Docker/PostgreSQL để kiểm chứng việc triển khai thực tế.
-
-Khi viết báo cáo:
-
-- Dùng số liệu của chính lần chạy đang đánh giá.
-- Đối chiếu cả phản hồi API và trạng thái database.
-- Không coi thử nghiệm rate limiting là benchmark hiệu năng.
-- Không coi một chuỗi SQL bị từ chối là bằng chứng đã kiểm thử đầy đủ SQL injection.
-- Không suy ra tuân thủ PCI DSS từ số lượng test đạt.
-
-Bảng `docs/control_test_map.csv` liên kết các kiểm soát với yêu cầu tham chiếu và bằng chứng trong phạm vi mô hình.
