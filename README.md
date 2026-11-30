@@ -52,7 +52,7 @@ Truy cập từ Ubuntu chạy Docker. Đăng nhập Merchant bằng `M001` hoặ
 
 Import collection và hai environment trong `postman/`. Chạy từng nhóm riêng: nhóm rate limiting dùng **30 iterations**, các nhóm khác dùng **1 iteration**. Trước mỗi nhóm Secured, ngừng gọi API bằng M001 hơn 60 giây.
 
-Xem [hướng dẫn cài đặt và kiểm thử](docs/HUONG_DAN_UBUNTU_MOI.md) để biết cách cấu hình khóa, sử dụng thẻ mẫu và đối chiếu database.
+Xem [hướng dẫn cài đặt và kiểm thử](docs/setup.md) để biết cách cấu hình khóa, sử dụng thẻ mẫu và đối chiếu database.
 
 ## Lưu ý
 
