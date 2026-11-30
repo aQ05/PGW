@@ -1,6 +1,6 @@
 # PGW Blue
 
-Mô hình Payment Gateway phục vụ thực nghiệm bảo mật, so sánh hai cấu hình **Baseline** và **Secured** trên cùng luồng thanh toán, tra cứu và hoàn tiền.
+Mô hình Payment Gateway phục vụ thực nghiệm bảo mật trên luồng thanh toán, tra cứu và hoàn tiền.
 
 > Chỉ sử dụng thẻ mẫu và bộ xử lý giả lập. Hệ thống không kết nối ngân hàng hoặc chuyển tiền thật.
 
