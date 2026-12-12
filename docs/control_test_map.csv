@@ -1,9 +1,9 @@
 control,pci_dss_4_0_1_reference,scope,test_or_evidence
-Không lưu CVV trong Secured,3.3.1.2,Một phần kiểm chứng kỹ thuật trong mô hình,schema vault; pgAdmin; inspect_db,Chưa chạy trên Ubuntu mới
-PAN chỉ hiển thị bốn số cuối,3.4.1,Phản hồi API Secured và màn hình nghiệp vụ,F01 F02 F03; lookup; masked_pan,Chưa chạy trên Ubuntu mới
-PAN lưu dưới dạng bản mã,3.5.1,AES-256-GCM; token ngẫu nhiên tham chiếu vault,pgAdmin; inspect_db; roundtrip,Chưa chạy trên Ubuntu mới
-TLS tới Secured,4.2.1,HTTPS cục bộ; kiểm tra CA và hostname,openssl verify; HTTPS API,Chưa chạy trên Ubuntu mới
-Kiểm tra sở hữu Merchant,7.2.1,Ánh xạ tham chiếu mô hình truy cập; chưa đánh giá toàn yêu cầu,A04 A05; trạng thái sau yêu cầu,Chưa chạy trên Ubuntu mới
-Ghi sự kiện kiểm thử,10.2.1,Allowlist metadata audit,audit trong PostgreSQL; L01,Chưa chạy trên Ubuntu mới
-Bảo vệ tính toàn vẹn audit,10.3.2,HMAC phát hiện sửa payload; role ứng dụng không UPDATE/DELETE audit,L02; kiểm tra quyền DB,Chưa chạy trên Ubuntu mới
-Nonce và rate limiting,Kiểm soát bổ sung,Không gán thành tỷ lệ tuân thủ PCI DSS,R01 R02,Chưa chạy trên Ubuntu mới
+Không lưu CVV trong Secured,3.3.1.2,Một phần kiểm chứng kỹ thuật trong mô hình,schema vault; pgAdmin; inspect_db
+PAN chỉ hiển thị bốn số cuối,3.4.1,Phản hồi API Secured và màn hình nghiệp vụ,F01 F02 F03; lookup; masked_pan
+PAN lưu dưới dạng bản mã,3.5.1,AES-256-GCM; token ngẫu nhiên tham chiếu vault,pgAdmin; inspect_db; roundtrip
+TLS tới Secured,4.2.1,HTTPS cục bộ; kiểm tra CA và hostname,openssl verify; HTTPS API
+Kiểm tra sở hữu Merchant,7.2.1,Ánh xạ tham chiếu mô hình truy cập; chưa đánh giá toàn yêu cầu,A04 A05; trạng thái sau yêu cầu
+Ghi sự kiện kiểm thử,10.2.1,Allowlist metadata audit,audit trong PostgreSQL; L01
+Bảo vệ tính toàn vẹn audit,10.3.2,HMAC phát hiện sửa payload; role ứng dụng không UPDATE/DELETE audit,L02; kiểm tra quyền DB
+Nonce và rate limiting,Kiểm soát bổ sung,Không gán thành tỷ lệ tuân thủ PCI DSS,R01 R02
